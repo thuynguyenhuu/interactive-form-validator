@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Form Validator</title>
+    <style>
+        .form-container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 30px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        input.valid {
+            border-color: #28a745;
+        }
+        
+        input.invalid {
+            border-color: #dc3545;
+        }
+        
+        .error-message {
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        button[type="submit"]:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Sign Up Form</h2>
+        <form id="signupForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Enter username">
+                <div class="error-message" id="usernameError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="Enter email">
+                <div class="error-message" id="emailError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter password">
+                <div class="error-message" id="passwordError"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" placeholder="Re-enter password">
+                <div class="error-message" id="confirmPasswordError"></div>
+            </div>
+
+            <button type="submit" id="submitBtn" disabled>Sign Up</button>
+        </form>
+    </div>
+
+    <script>
+        const username = document.getElementById('username');
+        const email = document.getElementById('email');
+        const password = document.getElementById('password');
+        const confirmPassword = document.getElementById('confirmPassword');
+        const submitBtn = document.getElementById('submitBtn');
+
+        const validationState = {
+            username: false,
+            email: false,
+            password: false,
+            confirmPassword: false
+        };
+
+        function validateUsername(usernameVal) {
+            const valid = /^[a-zA-Z0-9]{4,20}$/.test(usernameVal);
+            return valid;
+        }
+
+        function validateEmail(emailVal) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(emailVal);
+        }
+
+        function validatePassword(passwordVal) {
+            const passwordRegex = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
+            return passwordRegex.test(passwordVal);
+        }
+
+        function validatePasswordMatch(pass1, pass2) {
+            return pass1 === pass2 && pass1.length > 0;
+        }
+
+        function showError(fieldId, message) {
+            const errorDiv = document.getElementById(fieldId + 'Error');
+            const inputField = document.getElementById(fieldId);
+            inputField.classList.add('invalid');
+            inputField.classList.remove('valid');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+        }
+
+        function clearError(fieldId) {
+            const errorDiv = document.getElementById(fieldId + 'Error');
+            const inputField = document.getElementById(fieldId);
+            inputField.classList.add('valid');
+            inputField.classList.remove('invalid');
+            errorDiv.textContent = '';
+            errorDiv.classList.remove('show');
+        }
+
+        function validateForm() {
+            // Username
+            if (validateUsername(username.value)) {
+                clearError('username');
+                validationState.username = true;
+            } else {
+                showError('username', 'Username must be 4-20 characters and alphanumeric');
+                validationState.username = false;
+            }
+
+            // Email
+            if (validateEmail(email.value)) {
+                clearError('email');
+                validationState.email = true;
+            } else {
+                showError('email', 'Please enter a valid email address');
+                validationState.email = false;
+            }
+
+            // Password
+            if (validatePassword(password.value)) {
+                clearError('password');
+                validationState.password = true;
+            } else {
+                showError('password', 'Password must be 8+ chars, include 1 uppercase & 1 number');
+                validationState.password = false;
+            }
+
+            // Confirm Password
+            if (validatePasswordMatch(password.value, confirmPassword.value)) {
+                clearError('confirmPassword');
+                validationState.confirmPassword = true;
+            } else {
+                showError('confirmPassword', 'Passwords do not match');
+                validationState.confirmPassword = false;
+            }
+
+            // Enable submit button when all are valid
+            const allValid = Object.values(validationState).every(Boolean);
+            submitBtn.disabled = !allValid;
+        }
+
+        // Real-time validation
+        [username, email, password, confirmPassword].forEach(input => {
+            input.addEventListener('input', validateForm);
+        });
+
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Form submitted successfully!');
+        });
+    </script>
+</body>
+</html>
